@@ -15,6 +15,7 @@ namespace Calculator
     {
         out << "Usage: " << program << " [options]\n"
             << "  (no options)                 Open the calculator\n"
+            << "  <file>                       Run a file line by line (same as -s)\n"
             << "  -e, --eval <line>            Run one calculator line\n"
             << "  -s, --script <file>          Run a file line by line\n"
             << "  -x, --expr-file <file>       Evaluate a whole file as one expression\n"
@@ -49,6 +50,13 @@ namespace Calculator
                 kind = ActionKind::Script;
             else if (flag == "-x" || flag == "--expr-file")
                 kind = ActionKind::ExpressionFile;
+            else if (!flag.empty() && flag.front() != '-')
+            {
+                // Bare file path (e.g. "Open with..." or drag-and-drop) defaults to -s
+                options.actions.push_back({ ActionKind::Script, flag });
+                options.keep_open = true;
+                continue;
+            }
             else
                 throw std::invalid_argument("unknown option: " + flag);
 
